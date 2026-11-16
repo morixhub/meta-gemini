@@ -3,7 +3,8 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 # Disable dhcpcd by default (we do not want dhcpcd to run in manager mode, but only upon specific interface request)
 SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
-RDEPENDS:${PN} += "bash"
+RDEPENDS:${PN} += " bash"
+RDEPENDS:${PN} += " sed"
 
 SRC_URI += " \
     file://dhcpcd.enter-hook \

@@ -11,8 +11,6 @@ SRC_URI += " file://0007-Introduced-PXEQuick-Option-And-ARP-Timeout-Configurabil
 SRC_URI += " file://0008-PXE-Resolve-EnvVariables-In-Kernel-Config-Name.patch"
 SRC_URI += " file://0009-Minimized-UBoot-Warning-Messages.patch"
 SRC_URI += " file://0010-Custom-Board-Fixup.patch"
-#//!! SRC_URI += " file://0011-Disable-LTO-By-Default.patch"
-SRC_URI += " file://0012-Debug-Drivers-Core.patch"
 
 # Copy additional stuff to working copy after patching
 COPYSOURCE := "${THISDIR}/${PN}"

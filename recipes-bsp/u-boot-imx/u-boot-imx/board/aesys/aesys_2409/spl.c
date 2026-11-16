@@ -1,5 +1,3 @@
-#define DEBUG
-
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
  * Copyright 2018-2019, 2021 NXP
@@ -183,30 +181,17 @@ void board_init_f(ulong dummy)
 	/* Clear the BSS. */
 	memset(__bss_start, 0, __bss_end - __bss_start);
 
-	//!!
-	init_uart_clk(1);
-	debug_uart_init();
-	setbits_le32(0x30890000 + 0x90, (1 << 6));
-	printascii("//!!1: BEFORE arch_cpu_init\r\n");
-
 	arch_cpu_init();
-	printascii("//!!2: AFTER arch_cpu_init\r\n");
 
 	board_early_init_f();
-	printascii("//!!3: AFTER board_early_init_f\r\n");
 
 	timer_init();
-	printascii("//!!4: AFTER timer_init\r\n");
 
 	ret = spl_early_init();
 	if (ret) {
-		printascii("spl_early_init() failed: ");
-		printhex8(ret);
-		printascii("\r\n");
 		debug("spl_early_init() failed: %d\n", ret);
 		hang();
 	}
-	printascii("//!!4b: AFTER spl_early_init\r\n");
 
 	ret = uclass_get_device_by_name(UCLASS_CLK,
 					"clock-controller@30380000",
@@ -215,20 +200,15 @@ void board_init_f(ulong dummy)
 		printf("Failed to find clock node. Check device tree\n");
 		hang();
 	}
-	printascii("//!!4c: AFTER uclass_get_device_by_name\r\n");
 
 	preloader_console_init();
-	printascii("//!!5: AFTER preloader_console_init\r\n");
 
 	enable_tzc380();
-	printascii("//!!6: AFTER enable tzc380\r\n");
 
 	power_init_board();
-	printascii("//!!7: AFTER power_init_board\r\n");
 
 	/* DDR initialization */
 	spl_dram_init();
-	printascii("//!!3: AFTER spl_dram_init\r\n");
 
 	board_init_r(NULL, 0);
 }

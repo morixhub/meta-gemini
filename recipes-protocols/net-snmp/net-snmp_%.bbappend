@@ -1,7 +1,5 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
-#//!! Patch 0002-Added-Linux-6.7-Compatibility.patch commented out and should be deleted
-
 # Patches
 SRC_URI += " \
     file://0001-Aesys-EnterpriseOID.patch \

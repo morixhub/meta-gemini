@@ -7,7 +7,7 @@ inherit packagegroup
 RDEPENDS:${PN}:append = " u-boot-fw-utils "
 
 # Add support for /etc/network/interfaces-based networking manager
-RDEPENDS:${PN}:append = " ifupdown init-ifupdown ifplugd "
+RDEPENDS:${PN}:append = " ifupdown init-ifupdown ifplugd net-tools "
 
 # Add DHCP manager
 RDEPENDS:${PN}:append = " dhcpcd dhcpcd-recheck "
