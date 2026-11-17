@@ -60,6 +60,11 @@
 		label = "micro-USB";
 		type = "micro";
 	};
+
+	display-subsystem {
+		compatible = "fsl,imx-display-subsystem";
+		ports = <&lcdif_port>;
+    };
 };
 
 &A53_0 {
@@ -484,9 +489,19 @@
 
 &lcdif {
 	status = "okay";
+
+	lcdif_port: port {
+		lcdif_to_dsim: endpoint {
+			remote-endpoint = <&dsim_from_lcdif>;
+		};
+	};
 };
 
 &mipi_dsi {
+	clocks = <&clk IMX8MN_CLK_DSI_CORE>,
+			 <&clk IMX8MN_CLK_DSI_PHY_REF>,
+			 <&clk IMX8MN_CLK_DISP_APB_ROOT>;
+	clock-names = "cfg", "pll-ref", "apb-root";
 	status = "okay";
 
 	panel@0 {
@@ -494,6 +509,25 @@
 		reg = <0>;
 		vcc-lcd-supply = <&reg_panel>;
 		status = "okay";
+
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&mipi_dsi_out>;
+			};
+		};
+	};
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			reg = <1>;
+
+			mipi_dsi_out: endpoint {
+				remote-endpoint = <&panel_in>;
+			};
+		};
 	};
 };
 
