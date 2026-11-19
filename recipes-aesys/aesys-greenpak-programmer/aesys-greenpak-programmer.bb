@@ -13,9 +13,9 @@ FILES:${PN} += " \
     ${bindir}/greenpak-programmer \
 "
 
-S = "${UNPACKDIR}/git"
-
 DEPENDS += " i2c-tools "
+
+EXTRA_OEMAKE = "CC='${CC}' CFLAGS='${CFLAGS} -I.' LDFLAGS='${LDFLAGS}'"
 
 do_compile () {
     oe_runmake

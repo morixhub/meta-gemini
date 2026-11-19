@@ -40,10 +40,10 @@ IMAGE_FEATURES:append = " ssh-server-openssh "
 #IMAGE_FEATURES:append = " splash "
 
 # Add support for NXP Wi-Fi (IW416)
-IMAGE_INSTALL:append:aesys-2414 = " nxp-wlan-sdk moal-auto-startup "
-IMAGE_INSTALL:append:aesys-2414-2g = " nxp-wlan-sdk moal-auto-startup "
-IMAGE_INSTALL:append:aesys-2522 = " nxp-wlan-sdk moal-auto-startup "
-IMAGE_INSTALL:append:aesys-2602 = " nxp-wlan-sdk moal-auto-startup "
+IMAGE_INSTALL:append:aesys-2414 = " kernel-module-nxp-wlan firmware-nxp-wifi-nxp8987-sdio moal-auto-startup "
+IMAGE_INSTALL:append:aesys-2414-2g = " kernel-module-nxp-wlan firmware-nxp-wifi-nxp8987-sdio moal-auto-startup "
+IMAGE_INSTALL:append:aesys-2522 = " kernel-module-nxp-wlan firmware-nxp-wifi-nxp8987-sdio moal-auto-startup "
+IMAGE_INSTALL:append:aesys-2602 = " kernel-module-nxp-wlan firmware-nxp-wifi-nxp8987-sdio moal-auto-startup "
 
 # Add base packages (some packages cannot be included in aesys-packagegroup-base due to different architecture specialization)
 IMAGE_INSTALL:append = " aesys-packagegroup-base "

@@ -4,8 +4,6 @@
 # SPDX-License-Identifier:      GPL-2.0+
 #
 
-obj-y += ../../nxp/common/
-
 obj-y += aesys_2414_2g.o
 
 ifdef CONFIG_SPL_BUILD

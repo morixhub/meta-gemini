@@ -1,10 +1,18 @@
 Upstream-Status: Pending
 
 diff --git a/drivers/net/phy/broadcom.c b/drivers/net/phy/broadcom.c
-index 2d93ce0c966..3578c8d1e35 100644
+index 2d93ce0c966..93958746cae 100644
 --- a/drivers/net/phy/broadcom.c
 +++ b/drivers/net/phy/broadcom.c
-@@ -19,15 +19,25 @@
+@@ -7,6 +7,7 @@
+  */
+ #include <phy.h>
+ #include <linux/delay.h>
++#include <dt-bindings/leds/common.h>
+ 
+ /* Broadcom BCM54xx -- taken from linux sungem_phy */
+ #define MIIM_BCM54xx_AUXCNTL			0x18
+@@ -19,15 +20,25 @@
  #define MIIM_BCM54XX_SHD_WRITE			0x8000
  #define MIIM_BCM54XX_SHD_VAL(x)			((x & 0x1f) << 10)
  #define MIIM_BCM54XX_SHD_DATA(x)		((x & 0x3ff) << 0)
@@ -30,7 +38,7 @@ index 2d93ce0c966..3578c8d1e35 100644
  #define MIIM_BCM_AUXCNTL_SHDWSEL_MISC	0x0007
  #define MIIM_BCM_AUXCNTL_SHDWSEL_MISC_WIRESPEED_EN	0x0010
  #define MIIM_BCM_AUXCNTL_SHDWSEL_MISC_RGMII_EN		0x0080
-@@ -47,6 +57,44 @@
+@@ -47,6 +58,44 @@
  #define BCM54XX_SHD_LEDS1_LED3(src)	(((src) & 0xf) << 4)
  #define BCM54XX_SHD_LEDS1_LED1(src)	(((src) & 0xf) << 0)
  
@@ -75,7 +83,7 @@ index 2d93ce0c966..3578c8d1e35 100644
  static int bcm54xx_auxctl_read(struct phy_device *phydev, u16 regnum)
  {
  	/* The register must be written to both the Shadow Register Select and
-@@ -175,6 +223,12 @@ static int bcm5461_config(struct phy_device *phydev)
+@@ -175,6 +224,12 @@ static int bcm5461_config(struct phy_device *phydev)
  static int bcm54210e_config(struct phy_device *phydev)
  {
  	int ret;
@@ -88,7 +96,7 @@ index 2d93ce0c966..3578c8d1e35 100644
  
  	ret = bcm5461_config(phydev);
  	if (ret < 0)
-@@ -184,10 +238,101 @@ static int bcm54210e_config(struct phy_device *phydev)
+@@ -184,10 +239,101 @@ static int bcm54210e_config(struct phy_device *phydev)
  	if (ret < 0)
  		return ret;
  
@@ -194,7 +202,7 @@ index 2d93ce0c966..3578c8d1e35 100644
  
  	return 0;
  }
-@@ -441,6 +586,16 @@ static int bcm5482_startup(struct phy_device *phydev)
+@@ -441,6 +587,16 @@ static int bcm5482_startup(struct phy_device *phydev)
  	return bcm54xx_parse_status(phydev);
  }
  
