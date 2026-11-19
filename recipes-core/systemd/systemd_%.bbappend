@@ -1,3 +1,8 @@
+FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
+SRC_URI += "file://term.conf"
+
+FILES:${PN} += "${sysconfdir}/systemd/system/serial-getty@.service.d/term.conf"
+
 do_configure:append() {
 
     # Disable systemd-networkd (we'd rather use /etc/network/interfaces)
@@ -9,6 +14,10 @@ do_configure:append() {
 }
 
 do_install:append(){
+
+    # Configure default terminal emulation for serial-getty service
+    install -d ${D}${sysconfdir}/systemd/system/serial-getty@.service.d
+    install -m 0644 ${UNPACKDIR}/term.conf ${D}${sysconfdir}/systemd/system/serial-getty@.service.d/
 
     # Configure systemd-resolved for having a bind mount on /data for drop-in files
     install -m 0755 -d ${D}${sysconfdir}/systemd/resolved.conf.d/

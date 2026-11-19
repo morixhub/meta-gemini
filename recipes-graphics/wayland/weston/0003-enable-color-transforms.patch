@@ -1,0 +1,18 @@
+Upstream-Status: Pending
+
+
+diff --git a/libweston/renderer-gl/gl-renderer.c b/libweston/renderer-gl/gl-renderer.c
+index c5ef0ce2..e3cb2b4e 100644
+--- a/libweston/renderer-gl/gl-renderer.c
++++ b/libweston/renderer-gl/gl-renderer.c
+@@ -5328,10 +5328,8 @@ gl_renderer_setup(struct weston_compositor *ec)
+ 
+ 	/* Color transforms feature. */
+ 	if ((gr->gl_version >= gl_version(3, 2) &&
+-	     gl_extensions_has(gr, EXTENSION_OES_TEXTURE_FLOAT_LINEAR) &&
+ 	     gl_features_has(gr, FEATURE_TEXTURE_3D)) ||
+ 	    (gr->gl_version >= gl_version(3, 0) &&
+-	     gl_extensions_has(gr, EXTENSION_OES_TEXTURE_FLOAT_LINEAR) &&
+ 	     gl_extensions_has(gr, EXTENSION_EXT_COLOR_BUFFER_HALF_FLOAT) &&
+ 	     gl_features_has(gr, FEATURE_TEXTURE_3D))) {
+ 		gr->features |= FEATURE_COLOR_TRANSFORMS;

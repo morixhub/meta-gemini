@@ -14,7 +14,5 @@ do_install:append(){
     
     install -d ${D}${sysconfdir}/dbus-1/
     install -d ${D}${sysconfdir}/dbus-1/system.d/
-
-    install -d ${D}${sysconfdir}/dbus-1/system.d/
     install -m 644 ${UNPACKDIR}/aesys.app.conf ${D}${sysconfdir}/dbus-1/system.d/aesys.app.conf
 }
