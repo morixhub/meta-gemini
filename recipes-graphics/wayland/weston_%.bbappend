@@ -9,7 +9,7 @@ SRC_URI += " \
     file://weston-remote-access \
     file://0001-screenshoter_to_stdout.patch \
     file://0002-image_full_screen.patch \
-    file://0003-enable-color-transforms.patch \
+    file://0003-fix-color-management.patch \
 "
 
 FILES:${PN} += "\

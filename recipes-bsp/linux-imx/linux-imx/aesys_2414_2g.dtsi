@@ -133,6 +133,12 @@
 		compatible = "linux,extcon-usb-gpio";
 		id-gpio = <&gpio1 10 GPIO_ACTIVE_HIGH>;
 	};
+
+
+	display-subsystem {
+		compatible = "fsl,imx-display-subsystem";
+		ports = <&lcdif1_port>;
+    };
 };
 
 &A53_0 {
@@ -474,10 +480,21 @@
 };
 
 &lcdif1 {
+	compatible = "fsl,imx8mp-lcdif1";
 	status = "okay";
+
+	lcdif1_port: port {
+		lcdif1_to_dsim: endpoint {
+			remote-endpoint = <&dsim_from_lcdif1>;
+		};
+	};
 };
 
 &mipi_dsi {
+	clocks = <&clk IMX8MP_CLK_MEDIA_APB_ROOT>,
+         	 <&clk IMX8MP_CLK_MEDIA_MIPI_PHY1_REF>,
+			 <&clk IMX8MP_CLK_MEDIA_APB_ROOT>;
+	clock-names = "cfg", "pll-ref", "apb-root";
 	status = "okay";
 	
 	mipi_dsi_panel: panel@0 {
@@ -492,6 +509,25 @@
 		vcc-lcd-supply = <&reg_panel>;
 		backlight = <&dsi_backlight>;
 		status = "okay";
+
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&mipi_dsi_out>;
+			};
+		};
+	};
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			reg = <1>;
+
+			mipi_dsi_out: endpoint {
+				remote-endpoint = <&panel_in>;
+			};
+		};
 	};
 };
 

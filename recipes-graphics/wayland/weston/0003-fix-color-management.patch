@@ -1,0 +1,45 @@
+Upstream-Status: Pending
+
+
+diff --git a/libweston/color-lcms/color-transform.c b/libweston/color-lcms/color-transform.c
+index 7a46f4b8..e7a04dfc 100644
+--- a/libweston/color-lcms/color-transform.c
++++ b/libweston/color-lcms/color-transform.c
+@@ -2010,7 +2010,12 @@ cmlcms_color_transform_create(struct weston_color_manager_lcms *cm,
+ 
+ 	switch (get_transform_type(xform)) {
+ 	case CMLCMS_BLEND_TO_ICC:
+-		ret = init_icc_to_icc_chain(xform);
++		// ret = init_icc_to_icc_chain(xform);
++		xform->base.pre_curve.type = WESTON_COLOR_CURVE_TYPE_IDENTITY;
++		xform->base.mapping.type = WESTON_COLOR_MAPPING_TYPE_IDENTITY;
++		xform->base.post_curve.type = WESTON_COLOR_CURVE_TYPE_IDENTITY;
++		xform->base.steps_valid = true;
++		ret = true;
+ 		break;
+ 	case CMLCMS_BLEND_TO_PARAM:
+ 		ret = init_blend_to_parametric(xform);
+diff --git a/libweston/renderer-gl/gl-renderer.c b/libweston/renderer-gl/gl-renderer.c
+index c5ef0ce2..71df2037 100644
+--- a/libweston/renderer-gl/gl-renderer.c
++++ b/libweston/renderer-gl/gl-renderer.c
+@@ -4568,7 +4568,7 @@ gl_renderer_output_create(struct weston_output *output,
+ 		assert(gl_features_has(gr, FEATURE_COLOR_TRANSFORMS));
+ 
+ 		go->shadow_format =
+-			pixel_format_get_info(DRM_FORMAT_ABGR16161616F);
++			pixel_format_get_info(DRM_FORMAT_BGRA8888);
+ 	}
+ 
+ 	wl_list_init(&go->renderbuffer_list);
+@@ -5328,10 +5328,8 @@ gl_renderer_setup(struct weston_compositor *ec)
+ 
+ 	/* Color transforms feature. */
+ 	if ((gr->gl_version >= gl_version(3, 2) &&
+-	     gl_extensions_has(gr, EXTENSION_OES_TEXTURE_FLOAT_LINEAR) &&
+ 	     gl_features_has(gr, FEATURE_TEXTURE_3D)) ||
+ 	    (gr->gl_version >= gl_version(3, 0) &&
+-	     gl_extensions_has(gr, EXTENSION_OES_TEXTURE_FLOAT_LINEAR) &&
+ 	     gl_extensions_has(gr, EXTENSION_EXT_COLOR_BUFFER_HALF_FLOAT) &&
+ 	     gl_features_has(gr, FEATURE_TEXTURE_3D))) {
+ 		gr->features |= FEATURE_COLOR_TRANSFORMS;
