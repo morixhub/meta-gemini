@@ -20,7 +20,7 @@ do_install() {
     install -d ${D}${sysconfdir}
     install -m 0444 ${S}/os-ver ${D}${sysconfdir}/os-ver
 
-    # Provide hash link (required by OpenSSL for finding certificates)
+    # Provide backward compatibility link
     ln -s -r ${D}${sysconfdir}/os-ver ${D}${sysconfdir}/so-ver
 }
 

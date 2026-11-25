@@ -3,15 +3,9 @@ SRC_URI += "file://term.conf"
 
 FILES:${PN} += "${sysconfdir}/systemd/system/serial-getty@.service.d/term.conf"
 
-do_configure:append() {
-
-    # Disable systemd-networkd (we'd rather use /etc/network/interfaces)
-    sed -i -e "s/enable systemd-networkd.service/disable systemd-networkd.service/g" ${S}/presets/90-systemd.preset
-    sed -i -e "s/enable systemd-networkd-wait-online.service/disable systemd-networkd-wait-online.service/g" ${S}/presets/90-systemd.preset
-
-    # Disable systemd-timesyncd service by default (NTP sync is normally handled at application level)
-    sed -i -e "s/enable systemd-timesyncd.service/disable systemd-timesyncd.service/g" ${S}/presets/90-systemd.preset
-}
+# Remove systemd-networkd (we'd rather use /etc/network/interfaces)
+PACKAGECONFIG:remove = "networkd"
+PACKAGECONFIG:remove = "timesyncd"
 
 do_install:append(){
 
