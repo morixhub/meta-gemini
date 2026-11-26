@@ -7,7 +7,7 @@ While checking things out, please verify that everything is according to the fol
 
 | layer branch | Yocto release | NXP i.MX release manifest | Notes |
 | :----------: | :-----------: | :-----------------------: | :---: |
-| 2026.1       | wrynose       | 6.18.37-2.1.0             |       |
+| 2027.1       | wrynose       | 6.18.37-2.1.0             |       |
 | 2024.1       | scarthgap     | 6.6.36-2.1.0              |       |
 | master       | mickledore    | legacy                    |       |
 
@@ -45,7 +45,7 @@ Instructions contained in this README should always be aligned with the most rec
 
 ### meta-gemini preparation
 - `cd /data/imx-yocto-bsp`
-- `git clone -b 2026.1 https://github.com/morixhub/meta-gemini.git`
+- `git clone -b 2027.1 https://github.com/morixhub/meta-gemini.git`
 - `cd /data/imx-yocto-bsp/sources`
 - `bitbake-layers add-layer meta-gemini`
 
