@@ -37,9 +37,9 @@
 	    #size-cells = <0>;
 
 		compatible = "simple-audio-card";
-		simple-audio-card,name = "SGTL5000-Card";
+        simple-audio-card,name = "SGTL5000-Card";
 		simple-audio-card,format = "i2s";
-		simple-audio-card,bitclock-master = <&cpu_dai>;
+        simple-audio-card,bitclock-master = <&cpu_dai>;
 		simple-audio-card,frame-master = <&cpu_dai>;
 		simple-audio-card,widgets = "Headphone", "Headphone Jack",
                                     "Lineout", "Lineout Jack";

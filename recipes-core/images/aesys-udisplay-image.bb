@@ -18,3 +18,12 @@ IMAGE_INSTALL += " \
     net-snmp \
     net-snmp-server-snmpd \
 "
+
+# Force coreutils's date on UDisplay-based images
+ROOTFS_POSTPROCESS_COMMAND += " aesys_coreutilsdate; "
+
+aesys_coreutilsdate () {
+
+    # Route /usr/bin/date to proper location
+    ln -srf ${IMAGE_ROOTFS}${bindir}/date.coreutils ${IMAGE_ROOTFS}${bindir}/date
+}
