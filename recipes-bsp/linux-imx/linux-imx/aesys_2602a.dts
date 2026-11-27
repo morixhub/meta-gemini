@@ -38,7 +38,34 @@
 	memory@40000000 {
 		device_type = "memory";
 		reg = <0x0 0x40000000 0 0xc0000000>,
-		<0x1 0x00000000 0 0x40000000>;
+		      <0x1 0x00000000 0 0x40000000>;
+	};
+
+	reserved-memory {
+
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		linux,cma {
+			size = <0 0x10000000>;
+			alloc-ranges = <0x00 0x40000000 0x00 0xc0000000>;
+		};
+
+		dsp_vdev0vring0: vdev0vring0@76108000 {
+			reg = <0 0x76108000 0 0x8000>;
+			no-map;
+		};
+
+		dsp_vdev0vring1: dsp_vdev0vring1@76100000 {
+			reg = <0 0x76100000 0 0x8000>;
+			no-map;
+		};
+
+		dsp_vdev0buffer: dsp_vdev0buffer@76000000 {
+			reg = <0 0x76000000 0 0x100000>;
+			no-map;
+		};
 	};
 	
 	reg_dsi_backlight: regulator-panel {
@@ -151,8 +178,8 @@
 	};
 
 	sound-sgtl5000 {
-        #address-cells = <1>;
-	    #size-cells = <0>;
+		#address-cells = <1>;
+		#size-cells = <0>;
 
 		compatible = "simple-audio-card";
 		simple-audio-card,name = "SGTL5000-Card";
@@ -160,10 +187,10 @@
 		simple-audio-card,bitclock-master = <&cpu_dai>;
 		simple-audio-card,frame-master = <&cpu_dai>;
 		simple-audio-card,widgets = "Headphone", "Headphone Jack",
-                                    "Lineout", "Lineout Jack";
+						"Lineout", "Lineout Jack";
 		simple-audio-card,routing = "Headphone Jack", "HP_OUT",
-                                    "Lineout Jack", "LINE_OUT";
-        status = "okay";
+						"Lineout Jack", "LINE_OUT";
+		status = "okay";
 
 		cpu_dai: simple-audio-card,cpu {
 			sound-dai = <&sai1>;
@@ -171,7 +198,7 @@
 
 		codec_dai: simple-audio-card,codec {
 			sound-dai = <&i2c_sgtl5000>;
-            clocks = <&sai1 1>;
+			clocks = <&sai1 1>;
 		};
 	};
 };
@@ -304,7 +331,6 @@
 			reset-gpios = <&gpio4 28 GPIO_ACTIVE_LOW>;
 			reset-assert-us = <10000>;
 			reset-deassert-us = <80000>;
-			realtek,clkout-disable;
 			
 			leds {
 				led@0 {
@@ -327,7 +353,6 @@
 	pinctrl-0 = <&pinctrl_fec>;
 	phy-mode = "rgmii-id";
 	phy-handle = <&ethphy1>;
-	fsl,magic-packet;
 	status = "okay";
 	
 	mdio {
@@ -341,8 +366,19 @@
 			reset-gpios = <&gpio3 20 GPIO_ACTIVE_LOW>;
 			reset-assert-us = <10000>;
 			reset-deassert-us = <80000>;
-			realtek,aldps-enable;
-			realtek,clkout-disable;
+
+			leds {
+				led@0 {
+					reg = <0>;
+					function = LED_FUNCTION_MULTICOLOR;
+					multicolor-function = LED_MC_FUNCTION_ENCODED_SPEED;
+				};
+				
+				led@1 {
+					reg = <1>;
+					function = LED_FUNCTION_ACTIVITY;
+				};
+			};
 		};
 	};
 };
@@ -507,23 +543,23 @@
 	};
 
 	i2c_sgtl5000: sgtl5000 {
-        #sound-dai-cells = <0>;
+        	#sound-dai-cells = <0>;
 		compatible = "fsl,sgtl5000";
 		reg = <0x0a>;
 		clocks = <&sai1 1>;
-        VDDD-supply = <&reg_sound_1p8_vddd>;
-        VDDA-supply = <&reg_sound_3p3_vdda>;
-        VDDIO-supply = <&reg_sound_3p3_vddio>;
+		VDDD-supply = <&reg_sound_1p8_vddd>;
+		VDDA-supply = <&reg_sound_3p3_vdda>;
+		VDDIO-supply = <&reg_sound_3p3_vddio>;
 	};
 
 	i2c_ioexp: ioexp@20 {
-        #gpio-cells = <2>;
-        compatible = "microchip,mcp23008";
+		#gpio-cells = <2>;
+		compatible = "microchip,mcp23008";
 		pinctrl-names = "default";
 		pinctrl-0 = <&pinctrl_ioexp>;
-        reg = <0x20>;
-        gpio-controller;
-    };
+		reg = <0x20>;
+		gpio-controller;
+	    };
 
 	i2c_temp: temp@4a {
 		compatible = "ti,tmp1075";
@@ -568,7 +604,14 @@
 };
 
 &lcdif1 {
+	compatible = "fsl,imx8mp-lcdif1";
 	status = "okay";
+
+	lcdif1_port: port {
+		lcdif1_to_dsim: endpoint {
+			remote-endpoint = <&dsim_from_lcdif1>;
+		};
+	};
 };
 
 &lcdif2 {
@@ -583,6 +626,10 @@
 };
 
 &mipi_dsi {
+	clocks = <&clk IMX8MP_CLK_MEDIA_APB_ROOT>,
+         	 <&clk IMX8MP_CLK_MEDIA_MIPI_PHY1_REF>,
+			 <&clk IMX8MP_CLK_MEDIA_APB_ROOT>;
+	clock-names = "cfg", "pll-ref", "apb-root";
 	status = "okay";
 	
 	mipi_dsi_panel: panel@0 {
@@ -597,6 +644,25 @@
 		vcc-lcd-supply = <&reg_panel>;
 		backlight = <&dsi_backlight>;
 		status = "okay";
+
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&mipi_dsi_out>;
+			};
+		};
+	};
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			reg = <1>;
+
+			mipi_dsi_out: endpoint {
+				remote-endpoint = <&panel_in>;
+			};
+		};
 	};
 };
 
@@ -1168,15 +1234,15 @@
 	status = "okay";
 };
 
-&hdmi_pavi {
+&hdmi_pvi {
 	status = "okay";
 };
 
-&hdmi {
+&hdmi_tx {
 	status = "okay";
 };
 
-&hdmiphy {
+&hdmi_tx_phy {
 	status = "okay";
 };
 
@@ -1200,23 +1266,16 @@
 	status = "okay";
 };
 
-&gpu_3d {
+&gpu3d {
 	status = "okay";
 };
 
-&gpu_2d {
+&gpu2d {
 	status = "okay";
 };
 
-&ml_vipsi {
+&npu {
 	status = "okay";
-};
-
-&resmem {
-	linux,cma {
-		size = <0 0x10000000>;
-		alloc-ranges = <0x00 0x40000000 0x00 0xc0000000>;
-	};
 };
 
 &gpu_reserved {
@@ -1233,20 +1292,8 @@
 	no-map;
 };
 
-&dsp_vdev0vring0 {
-	reg = <0 0x76108000 0 0x8000>;
-};
-
-&dsp_vdev0vring1 {
-	reg = <0 0x76100000 0 0x8000>;
-};
-
-&dsp_vdev0buffer {
-	reg = <0 0x76000000 0 0x100000>;
-};
-
 &mix_gpu_ml {
-	reg = <0x0 0x40000000 0x0 0xC0000000>, <0x0 0x0 0x0 0x08000000>;
+	reg = <0x0 0x40000000 0x0 0xc0000000>, <0x0 0x0 0x0 0x08000000>;
 	status = "okay";
 };
 

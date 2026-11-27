@@ -3,15 +3,17 @@
  * Copyright 2019 NXP
  */
 
-#include <common.h>
+#include <config.h>
 #include <efi_loader.h>
 #include <env.h>
+#ifdef CONFIG_ANDROID_SUPPORT
+#include <net.h>
+#include <asm/setup.h>
+#include <asm/bootm.h>
+#endif
 #include <errno.h>
 #include <init.h>
-#include <miiphy.h>
-#include <netdev.h>
 #include <linux/delay.h>
-#include <asm/global_data.h>
 #include <asm/io.h>
 #include <asm/mach-imx/iomux-v3.h>
 #include <asm-generic/gpio.h>
@@ -20,13 +22,17 @@
 #include <asm/arch/sys_proto.h>
 #include <asm/mach-imx/gpio.h>
 #include <asm/mach-imx/mxc_i2c.h>
-#include <spl.h>
+#include <i2c.h>
 #include <asm/mach-imx/dma.h>
-#include <power/pmic.h>
 #include "../common/tcpc.h"
 #include <usb.h>
 #include <dwc3-uboot.h>
+#include <dm/uclass-internal.h>
+#include <dm/pinctrl.h>
+#include <fuse.h>
 #include <mmc.h>
+#include <spl.h>
+#include <phy.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -70,7 +76,6 @@ static struct hwrev_t const hwrevs[] = {
 };
 
 #ifdef CONFIG_NAND_MXS
-
 static void setup_gpmi_nand(void)
 {
 	init_nand_clk();
@@ -78,6 +83,10 @@ static void setup_gpmi_nand(void)
 #endif
 
 #if CONFIG_IS_ENABLED(EFI_HAVE_CAPSULE_SUPPORT)
+#define IMX_BOOT_IMAGE_GUID \
+	EFI_GUID(0x928b33bc, 0xe58b, 0x4247, 0x9f, 0x1d, \
+		 0x3b, 0xf1, 0xee, 0x1c, 0xda, 0xff)
+
 struct efi_fw_image fw_images[] = {
 	{
 		.image_type_id = IMX_BOOT_IMAGE_GUID,
@@ -91,8 +100,6 @@ struct efi_capsule_update_info update_info = {
 	.num_images = ARRAY_SIZE(fw_images),
 	.images = fw_images,
 };
-
-u8 num_image_type_guids = ARRAY_SIZE(fw_images);
 #endif /* EFI_HAVE_CAPSULE_SUPPORT */
 
 int board_early_init_f(void)
@@ -111,8 +118,55 @@ int board_early_init_f(void)
 }
 
 #ifdef CONFIG_OF_BOARD_SETUP
+static int jh_mem_fdt_setup(void *blob)
+{
+	char *p, *b, *s;
+	char *token = NULL;
+	int i, ret = 0;
+	u64 base[CONFIG_NR_DRAM_BANKS] = {0};
+	u64 size[CONFIG_NR_DRAM_BANKS] = {0};
+
+	p = env_get("jh_root_mem");
+	if (!p)
+		return 0;
+
+	i = 0;
+	token = strtok(p, ",");
+	while (token) {
+		if (i >= CONFIG_NR_DRAM_BANKS) {
+			printf("Error: The number of size@base exceeds CONFIG_NR_DRAM_BANKS.\n");
+			return -EINVAL;
+		}
+
+		b = token;
+		s = strsep(&b, "@");
+		if (!s) {
+			printf("The format of jh_root_mem is size@base[,size@base...].\n");
+			return -EINVAL;
+		}
+
+		base[i] = simple_strtoull(b, NULL, 16);
+		size[i] = simple_strtoull(s, NULL, 16);
+		token = strtok(NULL, ",");
+		i++;
+	}
+
+	ret = fdt_fixup_memory_banks(blob, base, size, CONFIG_NR_DRAM_BANKS);
+	if (ret)
+		return ret;
+
+	return 0;
+}
+
 int ft_board_setup(void *blob, struct bd_info *bd)
 {
+	int ret;
+	ret = jh_mem_fdt_setup(blob);
+	if (ret) {
+		printf("jailhouse memory process fail.\n");
+		return ret;
+	}
+
 #ifdef CONFIG_IMX8M_DRAM_INLINE_ECC
 #ifdef CONFIG_TARGET_IMX8MP_DDR4_EVK
 	int rc;
@@ -333,12 +387,6 @@ static struct dwc3_device dwc3_device_data = {
 	.power_down_scale = 2,
 };
 
-int dm_usb_gadget_handle_interrupts(struct udevice *dev)
-{
-	dwc3_uboot_handle_interrupt(dev);
-	return 0;
-}
-
 static void dwc3_nxp_usb_phy_init(struct dwc3_device *dwc3)
 {
 	u32 RegData;
@@ -442,6 +490,33 @@ int board_typec_get_mode(int index)
 #endif
 #endif
 
+
+#if IS_ENABLED(CONFIG_IMX8MP_GP5_LOCK_UPDATE)
+#define GP5_LOCK_WPOP 0x300
+
+static void lock_gp5_fuse(void)
+{
+	u32 val = 0;
+	int ret;
+
+	ret = fuse_sense(0, 1, &val);
+	if (ret) {
+		printf("Sense GP5_LOCK fuse failed\n");
+		return;
+	}
+
+	if ((val & GP5_LOCK_WPOP) != GP5_LOCK_WPOP) {
+		printf("Locking GP5 ");
+		ret = fuse_prog(0, 1, GP5_LOCK_WPOP);
+		if (!ret)
+			printf("done\n");
+		else
+			printf("failed %d\n", ret);
+
+	}
+}
+#endif
+
 static void setup_fec(void)
 {
 	struct iomuxc_gpr_base_regs *gpr =
@@ -451,7 +526,7 @@ static void setup_fec(void)
 	setbits_le32(&gpr->gpr[1], BIT(22));
 }
 
-static int setup_eqos(void)
+static void setup_eqos(void)
 {
 	struct iomuxc_gpr_base_regs *gpr =
 		(struct iomuxc_gpr_base_regs *)IOMUXC_GPR_BASE_ADDR;
@@ -460,43 +535,43 @@ static int setup_eqos(void)
 	clrsetbits_le32(&gpr->gpr[1],
 			IOMUXC_GPR_GPR1_GPR_ENET_QOS_INTF_SEL_MASK, BIT(16));
 	setbits_le32(&gpr->gpr[1], BIT(19) | BIT(21));
-
-	return set_clk_eqos(ENET_125MHZ);
 }
 
 #if CONFIG_IS_ENABLED(NET)
 int board_phy_config(struct phy_device *phydev)
 {
-    int val;
+	int val;
 
 	if (phydev->drv->config)
 		phydev->drv->config(phydev);
 
-    /* Disable advertisement of 1000T */
-    phy_write(phydev, MDIO_DEVAD_NONE, MII_CTRL1000, 0x0000);
+	/* Disable advertisement of 1000T */
+	phy_write(phydev, MDIO_DEVAD_NONE, MII_CTRL1000, 0x0000);
 
-    /* Restart auto-negotiation */
-    val = phy_read(phydev, MDIO_DEVAD_NONE, MII_BMCR);
-    val |= (BMCR_ANENABLE | BMCR_ANRESTART);
-    phy_write(phydev, MDIO_DEVAD_NONE, MII_BMCR, val);
-    
+	/* Restart auto-negotiation */
+	genphy_restart_aneg(phydev);
+
 	return 0;
 }
 #endif
 
 int board_init(void)
 {
+#if IS_ENABLED(CONFIG_IMX8MP_GP5_LOCK_UPDATE)
+	lock_gp5_fuse();
+#endif
+
 #ifdef CONFIG_USB_TCPC
 	setup_typec();
 #endif
 
-	if (IS_ENABLED(CONFIG_FEC_MXC)) {
-		setup_fec();
-	}
+#if IS_ENABLED(CONFIG_FEC_MXC) 
+	setup_fec();
+#endif
 
-	if (IS_ENABLED(CONFIG_DWC_ETH_QOS)) {
-		setup_eqos();
-	}
+#if IS_ENABLED(CONFIG_DWC_ETH_QOS)
+	setup_eqos();
+#endif
 
 #ifdef CONFIG_NAND_MXS
 	setup_gpmi_nand();
@@ -505,18 +580,59 @@ int board_init(void)
 #if defined(CONFIG_USB_DWC3) || defined(CONFIG_USB_XHCI_IMX8M)
 	init_usb_clk();
 #endif
-
 	return 0;
 }
 
+#ifdef CONFIG_ANDROID_SUPPORT
+static void setup_eth_mac_if_empty(int dev_id, const char *envname)
+{
+	unsigned char mac[6];
+	struct tag_serialnr serial;
+
+	if (eth_env_get_enetaddr(envname, mac))
+		return;
+
+	imx_get_mac_from_fuse(dev_id, mac);
+	if (is_valid_ethaddr(mac)) {
+		eth_env_set_enetaddr(envname, mac);
+		return;
+	}
+
+	memset(&serial, 0, sizeof(serial));
+	get_board_serial(&serial);
+
+	mac[0] = (serial.high >> 16) & 0xff;
+	mac[1] = (serial.high >> 8)  & 0xff;
+	mac[2] =  serial.high        & 0xff;
+	mac[3] = (serial.low >> 16)  & 0xff;
+	mac[4] = (serial.low >> 8)   & 0xff;
+	mac[5] = (serial.low & 0xff) + (unsigned char)dev_id;
+
+	mac[0] |= 0x02;
+	mac[0] &= 0xfe;
+
+	if (!is_valid_ethaddr(mac))
+		net_random_ethaddr(mac);
+
+	eth_env_set_enetaddr(envname, mac);
+	printf("%s: derived stable MAC for %s: %pM\n", __func__, envname, mac);
+}
+#endif
+
 int board_late_init(void)
 {
-#ifdef CONFIG_ENV_IS_IN_MMC
+#if CONFIG_IS_ENABLED(ENV_IS_IN_MMC)
 	board_late_mmc_env_init();
 #endif
+
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	env_set("board_name", "EVK");
 	env_set("board_rev", "iMX8MP");
+#endif
+
+#ifdef CONFIG_ANDROID_SUPPORT
+	setup_eth_mac_if_empty(0, "ethaddr");
+	setup_eth_mac_if_empty(1, "eth1addr");
 #endif
 
 	// Detect hardware revision
@@ -581,6 +697,18 @@ int board_late_init(void)
 	return 0;
 }
 
+#ifndef CONFIG_XPL_BUILD
+void board_prep_linux(struct bootm_headers *images)
+{
+	int ret;
+	struct udevice *dwc3_usb;
+
+	ret = uclass_find_device_by_seq(UCLASS_USB, 1, &dwc3_usb);
+	if (!ret)
+		pinctrl_select_state(dwc3_usb, "gpio");
+}
+#endif
+
 #ifdef CONFIG_ANDROID_SUPPORT
 bool is_power_key_pressed(void) {
 	return (bool)(!!(readl(SNVS_HPSR) & (0x1 << 6)));
@@ -609,3 +737,9 @@ int is_recovery_key_pressing(void)
 }
 #endif /* CONFIG_ANDROID_RECOVERY */
 #endif /* CONFIG_FSL_FASTBOOT */
+
+#ifdef CONFIG_IMX_MATTER_TRUSTY
+int board_get_emmc_id(void) {
+	return 2;
+}
+#endif

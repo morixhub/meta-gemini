@@ -51,6 +51,11 @@
     "fitaddr=0x48000000\0" \
     "fitimage=fit.img\0" \
     "kernel_addr_r=0x48000000\0" \
+    "grant_env_check=echo Granting environment guard...; " \
+        "if ! env exists env_grant; then " \
+            "setenv env_grant 1 ; " \
+            "saveenv ; " \
+        "fi\0" \
     "gemini_hw_detect=echo Gemini hardware detection report: gpioid=${"GEMINI_ENVVAR_BOARD_GPIOID"}, boardid=${"GEMINI_ENVVAR_BOARD_ID"}; " \
         "if test -z \"${"GEMINI_ENVVAR_FORCED_BOARD_ID"}\"; then " \
             "if test -n \"${"GEMINI_ENVVAR_BOARD_ID"}\" ; then " \
@@ -67,7 +72,8 @@
         "setenv "GEMINI_ENVVAR_HWDETECT_BOOTARGS" \""GEMINI_ENVVAR_BOARD_GPIOID"=${"GEMINI_ENVVAR_BOARD_GPIOID"} "GEMINI_ENVVAR_BOARD_ID"=${"GEMINI_ENVVAR_BOARD_ID"} "GEMINI_ENVVAR_FORCED_BOARD_ID"=${"GEMINI_ENVVAR_FORCED_BOARD_ID"}\"\0" \
     "loadfit=echo Attempting load of FIT image (${fitimage})...; " \
         "ext4load mmc ${mmcdev}:${mmcpart} ${fitaddr} ${fitimage}\0" \
-    "fitboot=env set loadaddr ${fitaddr}; " \
+    "fitboot=setenv loadaddr ${fitaddr}; " \
+        "run grant_env_check; " \
         "bootm ${fitaddr}#${gemini_fit_conf}\0" \
     "bsp_bootcmd=echo Running BSP bootcmd...; " \
         "run gemini_hw_detect; " \
@@ -146,6 +152,7 @@
                     "fi; " \
                 "fi; " \
             "fi; " \
+            "setenv env_grant 1 ; " \
             "saveenv ; " \
             "if test -n \"$dbv_dual_partitions\" && test ${db_last_half} = b ; then " \
                 "setenv mmcpart 2 ; " \
@@ -178,9 +185,11 @@
             "if run loadinitrd; " \
             "then " \
                 "echo initrd loaded successfully... booting...; " \
+                "run grant_env_check; " \
                 "booti ${loadaddr} ${initrd_addr} ${fdt_addr_r}; " \
             "else " \
                 "echo initrd not available... booting...; " \
+                "run grant_env_check; " \
                 "booti ${loadaddr} - ${fdt_addr_r}; " \
             "fi; " \
         "fi\0" \

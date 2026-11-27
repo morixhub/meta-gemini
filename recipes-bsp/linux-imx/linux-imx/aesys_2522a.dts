@@ -40,32 +40,59 @@
 		<0x1 0x00000000 0 0x40000000>;
 	};
 
+	reserved-memory {
+
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		linux,cma {
+			size = <0 0x10000000>;
+			alloc-ranges = <0x00 0x40000000 0x00 0xc0000000>;
+		};
+
+		dsp_vdev0vring0: vdev0vring0@76108000 {
+			reg = <0 0x76108000 0 0x8000>;
+			no-map;
+		};
+
+		dsp_vdev0vring1: dsp_vdev0vring1@76100000 {
+			reg = <0 0x76100000 0 0x8000>;
+			no-map;
+		};
+
+		dsp_vdev0buffer: dsp_vdev0buffer@76000000 {
+			reg = <0 0x76000000 0 0x100000>;
+			no-map;
+		};
+	};
+
 	reg_ad7997_vref: regulator-ad7997-vref {
-        compatible = "regulator-fixed";
-        regulator-name = "AD7997_VREF";
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        enable-active-high;
-        regulator-always-on;
-    };
+		compatible = "regulator-fixed";
+		regulator-name = "AD7997_VREF";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		enable-active-high;
+		regulator-always-on;
+	};
 
 	reg_power_sensor_1: regulator-power-sensor-1 {
-        compatible = "regulator-fixed";
-        regulator-name = "IN230_VS_1";
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        enable-active-high;
-        regulator-always-on;
-    };
+		compatible = "regulator-fixed";
+		regulator-name = "IN230_VS_1";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		enable-active-high;
+		regulator-always-on;
+	};
 
 	reg_power_sensor_2: regulator-power-sensor-2 {
-        compatible = "regulator-fixed";
-        regulator-name = "IN230_VS_2";
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        enable-active-high;
-        regulator-always-on;
-    };
+		compatible = "regulator-fixed";
+		regulator-name = "IN230_VS_2";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		enable-active-high;
+		regulator-always-on;
+	};
 	
 	reg_usb_vbus: regulator-vbus {
 		compatible = "regulator-fixed";
@@ -97,27 +124,27 @@
 	};
 
 	reg_sound_1p8_vddd: regulator-sound-1p8-vddd {
-        compatible = "regulator-fixed";
-        regulator-always-on;
-        regulator-min-microvolt = <1800000>;
-        regulator-max-microvolt = <1800000>;
-        regulator-name = "SOUND_1P8_VDDD";
+		compatible = "regulator-fixed";
+		regulator-always-on;
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		regulator-name = "SOUND_1P8_VDDD";
 	};
 
-    reg_sound_3p3_vdda: regulator-sound-3p3-vdda {
-        compatible = "regulator-fixed";
-        regulator-always-on;
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        regulator-name = "SOUND_3P3_VDDA";
+	reg_sound_3p3_vdda: regulator-sound-3p3-vdda {
+		compatible = "regulator-fixed";
+		regulator-always-on;
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-name = "SOUND_3P3_VDDA";
 	};
 
-    reg_sound_3p3_vddio: regulator-sound-3p3-vddio {
-        compatible = "regulator-fixed";
-        regulator-always-on;
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        regulator-name = "SOUND_3P3_VDDIO";
+	reg_sound_3p3_vddio: regulator-sound-3p3-vddio {
+		compatible = "regulator-fixed";
+		regulator-always-on;
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-name = "SOUND_3P3_VDDIO";
 	};
 
 	usb_id: connector {
@@ -140,6 +167,11 @@
 		status = "okay";
 	};
 
+	display-subsystem {
+		compatible = "fsl,imx-display-subsystem";
+		ports = <&lcdif1_port>;
+	};
+
 	sound-sgtl5000 {
         #address-cells = <1>;
 	    #size-cells = <0>;
@@ -150,10 +182,10 @@
 		simple-audio-card,bitclock-master = <&cpu_dai>;
 		simple-audio-card,frame-master = <&cpu_dai>;
 		simple-audio-card,widgets = "Headphone", "Headphone Jack",
-                                    "Lineout", "Lineout Jack";
+						"Lineout", "Lineout Jack";
 		simple-audio-card,routing = "Headphone Jack", "HP_OUT",
-                                    "Lineout Jack", "LINE_OUT";
-        status = "okay";
+						"Lineout Jack", "LINE_OUT";
+		status = "okay";
 
 		cpu_dai: simple-audio-card,cpu {
 			sound-dai = <&sai1>;
@@ -161,7 +193,7 @@
 
 		codec_dai: simple-audio-card,codec {
 			sound-dai = <&i2c_sgtl5000>;
-            clocks = <&sai1 1>;
+			clocks = <&sai1 1>;
 		};
 	};
 
@@ -361,7 +393,6 @@
 			reset-gpios = <&gpio4 28 GPIO_ACTIVE_LOW>;
 			reset-assert-us = <10000>;
 			reset-deassert-us = <80000>;
-			realtek,clkout-disable;
 			
 			leds {
 				led@0 {
@@ -531,13 +562,13 @@
 	};
 
 	i2c_sgtl5000: sgtl5000@0a {
-        #sound-dai-cells = <0>;
+	#sound-dai-cells = <0>;
 		compatible = "fsl,sgtl5000";
 		reg = <0x0a>;
 		clocks = <&sai1 1>;
-        VDDD-supply = <&reg_sound_1p8_vddd>;
-        VDDA-supply = <&reg_sound_3p3_vdda>;
-        VDDIO-supply = <&reg_sound_3p3_vddio>;
+	VDDD-supply = <&reg_sound_1p8_vddd>;
+	VDDA-supply = <&reg_sound_3p3_vdda>;
+	VDDIO-supply = <&reg_sound_3p3_vddio>;
 	};
 
 	i2c_temp: temp@48 {
@@ -559,14 +590,23 @@
 };
 
 &lcdif1 {
+	compatible = "fsl,imx8mp-lcdif1";
 	status = "okay";
+
+	lcdif1_port: port {
+		lcdif1_to_dsim: endpoint {
+			remote-endpoint = <&dsim_from_lcdif1>;
+		};
+	};
 };
 
 &lcdif2 {
+	compatible = "fsl,imx8mp-lcdif2";
 	status = "okay";
 };
 
 &lcdif3 {
+	compatible = "fsl,imx8mp-lcdif3";
 	status = "okay";
 
 	thres-low  = <1 2>;             //** (FIFO * 1 / 2)
@@ -1137,15 +1177,15 @@
 	status = "okay";
 };
 
-&hdmi_pavi {
+&hdmi_pvi {
 	status = "okay";
 };
 
-&hdmi {
+&hdmi_tx {
 	status = "okay";
 };
 
-&hdmiphy {
+&hdmi_tx_phy {
 	status = "okay";
 };
 
@@ -1169,23 +1209,16 @@
 	status = "okay";
 };
 
-&gpu_3d {
+&gpu3d {
 	status = "okay";
 };
 
-&gpu_2d {
+&gpu2d {
 	status = "okay";
 };
 
-&ml_vipsi {
+&npu {
 	status = "okay";
-};
-
-&resmem {
-	linux,cma {
-		size = <0 0x10000000>;
-		alloc-ranges = <0x00 0x40000000 0x00 0xc0000000>;
-	};
 };
 
 &gpu_reserved {
@@ -1200,18 +1233,6 @@
 &dsp_reserved_heap {
 	reg = <0 0x76110000 0 0xef0000>;
 	no-map;
-};
-
-&dsp_vdev0vring0 {
-	reg = <0 0x76108000 0 0x8000>;
-};
-
-&dsp_vdev0vring1 {
-	reg = <0 0x76100000 0 0x8000>;
-};
-
-&dsp_vdev0buffer {
-	reg = <0 0x76000000 0 0x100000>;
 };
 
 &mix_gpu_ml {

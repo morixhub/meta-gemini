@@ -44,31 +44,31 @@
 	};
 
 	reg_ad7997_vref: regulator-ad7997-vref {
-        compatible = "regulator-fixed";
-        regulator-name = "AD7997_VREF";
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        enable-active-high;
-        regulator-always-on;
-    };
+		compatible = "regulator-fixed";
+		regulator-name = "AD7997_VREF";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		enable-active-high;
+		regulator-always-on;
+	};
 
 	reg_power_sensor_1: regulator-power-sensor-1 {
-        compatible = "regulator-fixed";
-        regulator-name = "IN230_VS_1";
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        enable-active-high;
-        regulator-always-on;
-    };
+		compatible = "regulator-fixed";
+		regulator-name = "IN230_VS_1";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		enable-active-high;
+		regulator-always-on;
+	};
 
 	reg_power_sensor_2: regulator-power-sensor-2 {
-        compatible = "regulator-fixed";
-        regulator-name = "IN230_VS_2";
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        enable-active-high;
-        regulator-always-on;
-    };
+		compatible = "regulator-fixed";
+		regulator-name = "IN230_VS_2";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		enable-active-high;
+		regulator-always-on;
+	};
 	
 	reg_usb_vbus: regulator-vbus {
 		compatible = "regulator-fixed";
@@ -100,27 +100,27 @@
 	};
 
 	reg_sound_1p8_vddd: regulator-sound-1p8-vddd {
-        compatible = "regulator-fixed";
-        regulator-always-on;
-        regulator-min-microvolt = <1800000>;
-        regulator-max-microvolt = <1800000>;
-        regulator-name = "SOUND_1P8_VDDD";
+		compatible = "regulator-fixed";
+		regulator-always-on;
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		regulator-name = "SOUND_1P8_VDDD";
 	};
 
-    reg_sound_3p3_vdda: regulator-sound-3p3-vdda {
-        compatible = "regulator-fixed";
-        regulator-always-on;
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        regulator-name = "SOUND_3P3_VDDA";
+	reg_sound_3p3_vdda: regulator-sound-3p3-vdda {
+		compatible = "regulator-fixed";
+		regulator-always-on;
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-name = "SOUND_3P3_VDDA";
 	};
 
-    reg_sound_3p3_vddio: regulator-sound-3p3-vddio {
-        compatible = "regulator-fixed";
-        regulator-always-on;
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        regulator-name = "SOUND_3P3_VDDIO";
+	reg_sound_3p3_vddio: regulator-sound-3p3-vddio {
+		compatible = "regulator-fixed";
+		regulator-always-on;
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-name = "SOUND_3P3_VDDIO";
 	};
 
 	usb_id: connector {
@@ -149,7 +149,7 @@
 
 		codec_dai: simple-audio-card,codec {
 			sound-dai = <&i2c_sgtl5000>;
-            clocks = <&sai1 1>;
+            		clocks = <&sai1 1>;
 		};
 	};
 };
@@ -392,13 +392,13 @@
 	};
 
 	i2c_sgtl5000: sgtl5000@0a {
-        #sound-dai-cells = <0>;
+		#sound-dai-cells = <0>;
 		compatible = "fsl,sgtl5000";
 		reg = <0x0a>;
 		clocks = <&sai1 1>;
-        VDDD-supply = <&reg_sound_1p8_vddd>;
-        VDDA-supply = <&reg_sound_3p3_vdda>;
-        VDDIO-supply = <&reg_sound_3p3_vddio>;
+		VDDD-supply = <&reg_sound_1p8_vddd>;
+		VDDA-supply = <&reg_sound_3p3_vdda>;
+		VDDIO-supply = <&reg_sound_3p3_vddio>;
 	};
 
 	i2c_temp: temp@48 {
@@ -574,17 +574,17 @@
 	
 	pinctrl_usb_dwc3_0: usb_dwc3_0_pins {
 		fsl,pins = <
-		MX8MP_IOMUXC_GPIO1_IO13__USB1_OC			0x00000084
-		MX8MP_IOMUXC_GPIO1_IO12__USB1_PWR		0x00000084
+		MX8MP_IOMUXC_GPIO1_IO13__USB1_OTG_OC			0x00000084
+		MX8MP_IOMUXC_GPIO1_IO12__USB1_OTG_PWR		0x00000084
 		MX8MP_IOMUXC_GPIO1_IO10__GPIO1_IO10		0x00000084
 		>;
 	};
 	
 	pinctrl_usb_dwc3_1: usb_dwc3_1_pins {
 		fsl,pins = <
-		MX8MP_IOMUXC_GPIO1_IO15__USB2_OC			0x00000084
-		MX8MP_IOMUXC_GPIO1_IO14__USB2_PWR		0x00000084
-		MX8MP_IOMUXC_GPIO1_IO11__USB2_ID		0x00000084
+		MX8MP_IOMUXC_GPIO1_IO15__USB2_OTG_OC			0x00000084
+		MX8MP_IOMUXC_GPIO1_IO14__USB2_OTG_PWR		0x00000084
+		MX8MP_IOMUXC_GPIO1_IO11__USB2_OTG_ID		0x00000084
 		>;
 	};
 	
@@ -931,6 +931,4 @@
 		>;
 	};
 };
-
-
 
