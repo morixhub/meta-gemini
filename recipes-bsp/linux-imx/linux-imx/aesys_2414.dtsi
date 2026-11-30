@@ -95,6 +95,14 @@
 		enable-active-high;
 	};
 
+	reg_eeprom: regulator-eeprom {
+		compatible = "regulator-fixed";
+		regulator-name = "EEPROM_3V3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+    };
+
 	dsi_backlight: dsi_backlight@1 {
 		compatible = "pwm-backlight";
 		pwms = <&pwm1 0 200000 0>;
@@ -120,11 +128,11 @@
 		id-gpio = <&gpio1 10 GPIO_ACTIVE_HIGH>;
 	};
 
-
 	display-subsystem {
 		compatible = "fsl,imx-display-subsystem";
 		ports = <&lcdif1_port>;
     };
+
 };
 
 &gpu_reserved {
@@ -429,6 +437,7 @@
 	
 	eeprom: eeprom@54 {
 		compatible = "st,24c08";
+		vcc-supply = <&reg_eeprom>;
 		reg = <0x54>;
 		pagesize = <16>;
 		num-addresses = <4>;
@@ -598,6 +607,7 @@
 };
 
 &usb3_phy0 {
+	vbus-supply = <&reg_usb_vbus>;
 	status = "okay";
 };
 
@@ -617,6 +627,7 @@
 };
 
 &usb3_phy1 {
+	vbus-supply = <&reg_usb_vbus>;
 	status = "okay";
 };
 
@@ -1070,6 +1081,30 @@
 		MX8MP_IOMUXC_GPIO1_IO02__WDOG1_WDOG_B	0x00000166
 		>;
 	};
+};
+
+&dewarp {
+    status = "disabled";
+};
+
+&irqsteer_hdmi {
+    status = "disabled";
+};
+
+&hdmi_blk_ctrl {
+	status = "disabled";
+};
+
+&hdmi_pvi {
+    status = "disabled";
+};
+
+&hdmi_tx {
+    status = "disabled";
+};
+
+&hdmi_tx_phy {
+    status = "disabled";
 };
 
 &vpu_g1 {

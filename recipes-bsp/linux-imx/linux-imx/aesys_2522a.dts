@@ -132,6 +132,22 @@
 		regulator-name = "SOUND_3P3_VDDIO";
 	};
 
+	reg_eeprom: regulator-eeprom {
+		compatible = "regulator-fixed";
+		regulator-name = "EEPROM_3V3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+    };
+
+	reg_temp: regulator-temp {
+        compatible = "regulator-fixed";
+        regulator-name = "TEMP_3V3";
+        regulator-min-microvolt = <3300000>;
+        regulator-max-microvolt = <3300000>;
+        regulator-always-on;
+    };
+
 	usb_id: connector {
 		compatible = "linux,extcon-usb-gpio";
 		id-gpio = <&gpio1 10 GPIO_ACTIVE_HIGH>;
@@ -541,6 +557,7 @@
 
 	eeprom: eeprom@54 {
 		compatible = "st,24c08";
+		vcc-supply = <&reg_eeprom>;
 		reg = <0x54>;
 		pagesize = <16>;
 		num-addresses = <4>;
@@ -567,6 +584,7 @@
 
 	i2c_temp: temp@48 {
 		compatible = "ti,tmp1075";
+		vs-supply = <&reg_temp>;
 		pinctrl-names = "default";
 		pinctrl-0 = <&pinctrl_temp>;
 		reg = <0x48>;
@@ -705,6 +723,7 @@
 };
 
 &usb3_phy0 {
+	vbus-supply = <&reg_usb_vbus>;
 	status = "okay";
 };
 
@@ -724,6 +743,7 @@
 };
 
 &usb3_phy1 {
+	vbus-supply = <&reg_usb_vbus>;
 	status = "okay";
 };
 
@@ -1176,6 +1196,10 @@
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_pwm3>;
 	status = "okay";
+};
+
+&dewarp {
+    status = "disabled";
 };
 
 &irqsteer_hdmi {

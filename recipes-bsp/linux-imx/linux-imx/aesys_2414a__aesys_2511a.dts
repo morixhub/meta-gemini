@@ -33,12 +33,21 @@
         enable-active-high;
         regulator-always-on;
     };
+
+    reg_eeprom_2: regulator-eeprom {
+		compatible = "regulator-fixed";
+		regulator-name = "EEPROM_3V3_2";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+    };
 };
 
 &i2c3 {
     /* ST 24C08 EEPROM */
     eeprom_2: eeprom_2@54 {
         compatible = "st,24c08";
+        vcc-supply = <&reg_eeprom_2>;
         reg = <0x54>;
         pagesize = <16>;
         num-addresses = <4>;

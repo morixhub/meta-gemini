@@ -55,6 +55,22 @@
 		enable-active-high;
 	};
 
+	reg_eeprom: regulator-eeprom {
+		compatible = "regulator-fixed";
+		regulator-name = "EEPROM_3V3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+    };
+
+	reg_temp: regulator-temp {
+        compatible = "regulator-fixed";
+        regulator-name = "TEMP_3V3";
+        regulator-min-microvolt = <3300000>;
+        regulator-max-microvolt = <3300000>;
+        regulator-always-on;
+    };
+
 	usb_id: usb-b-connector {
 		compatible = "usb-b-connector";
 		label = "micro-USB";
@@ -366,6 +382,7 @@
 		compatible = "st,24c08";
 		pinctrl-names = "default";
 		pinctrl-0 = <&pinctrl_eeprom>;
+		vcc-supply = <&reg_eeprom>;
 		reg = <0x54>;
 		pagesize = <16>;
 		wp-gpios = <&gpio3 16 GPIO_ACTIVE_LOW>;
@@ -391,6 +408,7 @@
 	
 	i2c_temp: temp@49 {
 		compatible = "ti,tmp1075";
+		vs-supply = <&reg_temp>;
 		reg = <0x49>;
 	};
 };
