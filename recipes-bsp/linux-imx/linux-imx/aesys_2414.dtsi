@@ -4,6 +4,7 @@
 #include <dt-bindings/usb/pd.h>
 #include <dt-bindings/leds/common.h>
 #include "imx8mp.dtsi"
+#include "imx8mp-nxp-display.dtsi"
 
 / {
 	compatible = "fsl,imx8mp-evk", "fsl,imx8mp";
@@ -127,12 +128,6 @@
 		compatible = "linux,extcon-usb-gpio";
 		id-gpio = <&gpio1 10 GPIO_ACTIVE_HIGH>;
 	};
-
-	display-subsystem {
-		compatible = "fsl,imx-display-subsystem";
-		ports = <&lcdif1_port>;
-    };
-
 };
 
 &gpu_reserved {
@@ -493,14 +488,7 @@
 };
 
 &lcdif1 {
-	compatible = "fsl,imx8mp-lcdif1";
 	status = "okay";
-
-	lcdif1_port: port {
-		lcdif1_to_dsim: endpoint {
-			remote-endpoint = <&dsim_from_lcdif1>;
-		};
-	};
 };
 
 &mipi_dsi {
@@ -522,25 +510,6 @@
 		vcc-lcd-supply = <&reg_panel>;
 		backlight = <&dsi_backlight>;
 		status = "okay";
-
-		port {
-			panel_in: endpoint {
-				remote-endpoint = <&mipi_dsi_out>;
-			};
-		};
-	};
-
-	ports {
-		#address-cells = <1>;
-		#size-cells = <0>;
-
-		port@1 {
-			reg = <1>;
-
-			mipi_dsi_out: endpoint {
-				remote-endpoint = <&panel_in>;
-			};
-		};
 	};
 };
 
@@ -1095,15 +1064,15 @@
 	status = "disabled";
 };
 
-&hdmi_pvi {
+&hdmi_pavi {
     status = "disabled";
 };
 
-&hdmi_tx {
+&hdmi {
     status = "disabled";
 };
 
-&hdmi_tx_phy {
+&hdmiphy {
     status = "disabled";
 };
 

@@ -6,6 +6,8 @@
 #include <dt-bindings/usb/pd.h>
 #include <dt-bindings/leds/common.h>
 #include "imx8mp.dtsi"
+#include "imx8mp-nxp-display.dtsi"
+
 
 / {
 	model = "AESYS 2602A";
@@ -99,27 +101,27 @@
 	};
 
 	reg_sound_1p8_vddd: regulator-sound-1p8-vddd {
-        compatible = "regulator-fixed";
-        regulator-always-on;
-        regulator-min-microvolt = <1800000>;
-        regulator-max-microvolt = <1800000>;
-        regulator-name = "SOUND_1P8_VDDD";
+		compatible = "regulator-fixed";
+		regulator-always-on;
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		regulator-name = "SOUND_1P8_VDDD";
 	};
 
-    reg_sound_3p3_vdda: regulator-sound-3p3-vdda {
-        compatible = "regulator-fixed";
-        regulator-always-on;
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        regulator-name = "SOUND_3P3_VDDA";
+	reg_sound_3p3_vdda: regulator-sound-3p3-vdda {
+		compatible = "regulator-fixed";
+		regulator-always-on;
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-name = "SOUND_3P3_VDDA";
 	};
 
-    reg_sound_3p3_vddio: regulator-sound-3p3-vddio {
-        compatible = "regulator-fixed";
-        regulator-always-on;
-        regulator-min-microvolt = <3300000>;
-        regulator-max-microvolt = <3300000>;
-        regulator-name = "SOUND_3P3_VDDIO";
+	reg_sound_3p3_vddio: regulator-sound-3p3-vddio {
+		compatible = "regulator-fixed";
+		regulator-always-on;
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-name = "SOUND_3P3_VDDIO";
 	};
 
 	reg_eeprom: regulator-eeprom {
@@ -616,18 +618,11 @@
 };
 
 &lcdif1 {
-	compatible = "fsl,imx8mp-lcdif1";
 	status = "okay";
-
-	lcdif1_port: port {
-		lcdif1_to_dsim: endpoint {
-			remote-endpoint = <&dsim_from_lcdif1>;
-		};
-	};
 };
 
 &lcdif2 {
-	status = "okay";
+	status = "disabled";
 };
 
 &lcdif3 {
@@ -656,25 +651,6 @@
 		vcc-lcd-supply = <&reg_panel>;
 		backlight = <&dsi_backlight>;
 		status = "okay";
-
-		port {
-			panel_in: endpoint {
-				remote-endpoint = <&mipi_dsi_out>;
-			};
-		};
-	};
-
-	ports {
-		#address-cells = <1>;
-		#size-cells = <0>;
-
-		port@1 {
-			reg = <1>;
-
-			mipi_dsi_out: endpoint {
-				remote-endpoint = <&panel_in>;
-			};
-		};
 	};
 };
 
@@ -1252,15 +1228,15 @@
 	status = "okay";
 };
 
-&hdmi_pvi {
+&hdmi_pavi {
 	status = "okay";
 };
 
-&hdmi_tx {
+&hdmi {
 	status = "okay";
 };
 
-&hdmi_tx_phy {
+&hdmiphy {
 	status = "okay";
 };
 

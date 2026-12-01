@@ -6,6 +6,8 @@
 #include <dt-bindings/usb/pd.h>
 #include <dt-bindings/leds/common.h>
 #include "imx8mp.dtsi"
+#include "imx8mp-nxp-display.dtsi"
+
 
 / {
 	model = "AESYS 2522A";
@@ -37,7 +39,7 @@
 	memory@40000000 {
 		device_type = "memory";
 		reg = <0x0 0x40000000 0 0xc0000000>,
-		<0x1 0x00000000 0 0x40000000>;
+		      <0x1 0x00000000 0 0x40000000>;
 	};
 
 	reserved-memory {
@@ -168,14 +170,9 @@
 		status = "okay";
 	};
 
-	display-subsystem {
-		compatible = "fsl,imx-display-subsystem";
-		ports = <&lcdif1_port>;
-	};
-
 	sound-sgtl5000 {
-        #address-cells = <1>;
-	    #size-cells = <0>;
+		#address-cells = <1>;
+		#size-cells = <0>;
 
 		compatible = "simple-audio-card";
 		simple-audio-card,name = "SGTL5000-Card";
@@ -277,7 +274,7 @@
 };
 
 &mix_gpu_ml {
-	reg = <0x0 0x40000000 0x0 0xC0000000>, <0x0 0x0 0x0 0x08000000>;
+	reg = <0x0 0x40000000 0x0 0xc0000000>, <0x0 0x0 0x0 0x08000000>;
 	status = "okay";
 };
 
@@ -535,25 +532,25 @@
 	sda-gpios = <&gpio5 17 GPIO_ACTIVE_HIGH>;
 	status = "okay";
 	
-    ad7997: ad799x@21 {
-        compatible = "adi,ad7997";
-        reg = <0x21>;
-        vcc-supply = <&reg_ad7997_vref>;
-    };
+	ad7997: ad799x@21 {
+		compatible = "adi,ad7997";
+		reg = <0x21>;
+		vcc-supply = <&reg_ad7997_vref>;
+	};
 
-    power-sensor@40 {
-        compatible = "ti,ina230";
-        reg = <0x40>;
-        vs-supply = <&reg_power_sensor_1>;
-        shunt-resistor = <10000>;
-    };
+	power-sensor@40 {
+		compatible = "ti,ina230";
+		reg = <0x40>;
+		vs-supply = <&reg_power_sensor_1>;
+		shunt-resistor = <10000>;
+	};
 
-    power-sensor@41 {
-        compatible = "ti,ina230";
-        reg = <0x41>;
-        vs-supply = <&reg_power_sensor_2>;
-        shunt-resistor = <10000>;
-    };
+	power-sensor@41 {
+		compatible = "ti,ina230";
+		reg = <0x41>;
+		vs-supply = <&reg_power_sensor_2>;
+		shunt-resistor = <10000>;
+	};
 
 	eeprom: eeprom@54 {
 		compatible = "st,24c08";
@@ -573,13 +570,13 @@
 	};
 
 	i2c_sgtl5000: sgtl5000@0a {
-	#sound-dai-cells = <0>;
+		#sound-dai-cells = <0>;
 		compatible = "fsl,sgtl5000";
 		reg = <0x0a>;
 		clocks = <&sai1 1>;
-	VDDD-supply = <&reg_sound_1p8_vddd>;
-	VDDA-supply = <&reg_sound_3p3_vdda>;
-	VDDIO-supply = <&reg_sound_3p3_vddio>;
+		VDDD-supply = <&reg_sound_1p8_vddd>;
+		VDDA-supply = <&reg_sound_3p3_vdda>;
+		VDDIO-supply = <&reg_sound_3p3_vddio>;
 	};
 
 	i2c_temp: temp@48 {
@@ -602,42 +599,20 @@
 };
 
 &lcdif1 {
-	compatible = "fsl,imx8mp-lcdif1";
 	status = "okay";
-
-	lcdif1_port: port {
-		lcdif1_to_dsim: endpoint {
-			remote-endpoint = <&dsim_from_lcdif1>;
-		};
-	};
 };
 
 &lcdif2 {
-	compatible = "fsl,imx8mp-lcdif2";
 	status = "okay";
 };
 
 &lcdif3 {
-	compatible = "fsl,imx8mp-lcdif3";
 	status = "okay";
 
 	thres-low  = <1 2>;             //** (FIFO * 1 / 2)
 	thres-high = <3 4>;             //** (FIFO * 3 / 4)
 };
 
-&lvds_bridge {
-	status = "okay";
-
-	ports {
-		port@1 {
-			lvds1_out: endpoint {
-				remote-endpoint = <&panel_lvds1_in>;
-			};
-		};
-	};
-};
-
-/* //!!
 &ldb {
 	status = "okay";
 	fsl,dual-channel;
@@ -656,12 +631,10 @@
 		};
 	};
 };
-*/
 
-/* //!!
 &ldb_phy {
 	status = "okay";
-}; */
+};
 
 &sai1 {
 	#clock-cells = <1>;
@@ -1210,15 +1183,15 @@
 	status = "okay";
 };
 
-&hdmi_pvi {
+&hdmi_pavi {
 	status = "okay";
 };
 
-&hdmi_tx {
+&hdmi {
 	status = "okay";
 };
 
-&hdmi_tx_phy {
+&hdmiphy {
 	status = "okay";
 };
 
@@ -1249,6 +1222,5 @@
 &npu {
 	status = "okay";
 };
-
 
 
