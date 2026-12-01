@@ -39,6 +39,10 @@ IMAGE_FEATURES:append = " ssh-server-openssh "
 # Add psplash (removed now)
 #IMAGE_FEATURES:append = " splash "
 
+# Remove tools intended for modem management (not requested)
+IMAGE_INSTALL:remove = "modemmanager"
+IMAGE_INSTALL:remove = "ofono"
+
 # Add support for NXP Wi-Fi (IW416)
 IMAGE_INSTALL:append:aesys-2414 = " kernel-module-nxp-wlan firmware-nxp-wifi-nxp8987-sdio moal-auto-startup "
 IMAGE_INSTALL:append:aesys-2414-2g = " kernel-module-nxp-wlan firmware-nxp-wifi-nxp8987-sdio moal-auto-startup "
