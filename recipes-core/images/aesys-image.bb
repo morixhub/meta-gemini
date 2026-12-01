@@ -117,7 +117,9 @@ aesys_image_customization () {
 
     # Introduce link requested for ReadSpeaker TTS to work
     # (it may be dangling if TTS is not actually available at runtime)
-    ln -s -r ${IMAGE_ROOTFS}/tts/cfg/vtpath.ini ${IMAGE_ROOTFS}/etc/vtpath.ini ;
+    if [ ! -h ${IMAGE_ROOTFS}/etc/vtpath.ini ]; then
+        ln -s -r ${IMAGE_ROOTFS}/tts/cfg/vtpath.ini ${IMAGE_ROOTFS}/etc/vtpath.ini ;
+    fi
 
     # Disable securefs check by default
     touch ${IMAGE_ROOTFS}/data/.sys/securefs.skip ;
