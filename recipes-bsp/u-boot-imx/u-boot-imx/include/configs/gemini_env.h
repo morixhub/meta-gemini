@@ -52,7 +52,9 @@
     "fitimage=fit.img\0" \
     "kernel_addr_r=0x48000000\0" \
     "grant_env_check=echo Granting environment guard...; " \
-        "if ! env exists env_grant; then " \
+        "if env exists env_grant; then " \
+            "true ; " \
+        "else " \
             "setenv env_grant 1 ; " \
             "saveenv ; " \
         "fi\0" \
