@@ -32,20 +32,20 @@ do_install () {
     install -d ${D}${libdir}
 
     install -m 0755 ${S}/libicudata.so.74.2 ${D}${libdir}/
-    ln -s -r ${D}${libdir}/libicudata.so.74.2 ${D}${libdir}/libicudata.so.74
+    ln -s -f  -r ${D}${libdir}/libicudata.so.74.2 ${D}${libdir}/libicudata.so.74
 
     install -m 0755 ${S}/libicui18n.so.74.2 ${D}${libdir}/
-    ln -s -r ${D}${libdir}/libicui18n.so.74.2 ${D}${libdir}/libicui18n.so.74
+    ln -s -f -r ${D}${libdir}/libicui18n.so.74.2 ${D}${libdir}/libicui18n.so.74
 
     install -m 0755 ${S}/libicuio.so.74.2 ${D}${libdir}/
-    ln -s -r ${D}${libdir}/libicuio.so.74.2 ${D}${libdir}/libicuio.so.74
+    ln -s -f -r ${D}${libdir}/libicuio.so.74.2 ${D}${libdir}/libicuio.so.74
 
     install -m 0755 ${S}/libicutest.so.74.2 ${D}${libdir}/
-    ln -s -r ${D}${libdir}/libicutest.so.74.2 ${D}${libdir}/libicutest.so.74
+    ln -s -f -r ${D}${libdir}/libicutest.so.74.2 ${D}${libdir}/libicutest.so.74
 
     install -m 0755 ${S}/libicutu.so.74.2 ${D}${libdir}/
-    ln -s -r ${D}${libdir}/libicutu.so.74.2 ${D}${libdir}/libicutu.so.74
+    ln -s -f -r ${D}${libdir}/libicutu.so.74.2 ${D}${libdir}/libicutu.so.74
 
     install -m 0755 ${S}/libicuuc.so.74.2 ${D}${libdir}/
-    ln -s -r ${D}${libdir}/libicuuc.so.74.2 ${D}${libdir}/libicuuc.so.74
+    ln -s -f -r ${D}${libdir}/libicuuc.so.74.2 ${D}${libdir}/libicuuc.so.74
 }

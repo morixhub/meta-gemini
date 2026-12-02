@@ -3,8 +3,9 @@ SUMMARY = "Aesys packagegroup - base"
 
 inherit packagegroup
 
-# Add backward support for applications compiled with Qt 6.x (Gemini up to 2024.1-Rx)
+# Add backward support for applications compiled for gemini 2024.x
 RDEPENDS:${PN}:append = " icu74 "
+RDEPENDS:${PN}:append = " libnetsnmp-40 "
 
 # Add support for U-Boot tools
 RDEPENDS:${PN}:append = " u-boot-fw-utils "

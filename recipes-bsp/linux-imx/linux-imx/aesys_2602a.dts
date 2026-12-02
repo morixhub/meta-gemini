@@ -518,11 +518,6 @@
 		num-addresses = <4>;
 	};
 	
-	als: light-sensor@44 {
-		compatible = "ti,opt3001";
-		reg = <0x44>;
-	};
-	
 	rtc_i2c: rtc@51 {
 		compatible = "nxp,pcf85063a";
 		pinctrl-names = "default";
@@ -759,7 +754,7 @@
 	vmmc-supply = <&reg_usdhc1_vmmc>;
 	bus-width = <4>;
 	non-removable;
-	status = "okay";
+	status = "disabled";
 };
 
 &usdhc2 {

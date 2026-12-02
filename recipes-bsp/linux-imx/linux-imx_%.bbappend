@@ -14,12 +14,9 @@ SRC_URI += " file://0018-iMX8-Added-Scaling-Frequencies.patch"
 SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'aufs', 'file://0016-AuFS-Support.patch', '', d)}"
 
 # Remove the commit ID string from kernel version
-# ATTENTION: the value of LINUX_VERSION_EXTENSION is not really important here: it is just for
-# avoiding that FSL BSP generates something on its own; the correct kernel version is then
-# set as part of the kernel configuration fragment
 SCMVERSION = "n"
 LOCAL_VERSION = ""
-LINUX_VERSION_EXTENSION = "+gemini"
+LINUX_VERSION_EXTENSION = "+gemini-2027.1"
 
 # Copy additional stuff to working copy after patching
 COPYSOURCE := "${THISDIR}/${PN}"
