@@ -4,6 +4,7 @@ DEPENDS:append = " aml"
 
 PACKAGECONFIG:append = " vnc"
 PACKAGECONFIG:append = " lcms"
+PACKAGECONFIG:append = " shell-lua"
 
 SRC_URI += " \
     file://weston-remote-access \
