@@ -102,6 +102,9 @@ ROOTFS_POSTPROCESS_COMMAND += '${@bb.utils.contains_any("IMAGE_FEATURES", 'aesys
 ROOTFS_POSTPROCESS_COMMAND += '${@bb.utils.contains_any("IMAGE_FEATURES", 'aesys-disable-static-pxe', " aesys_disable_static_pxe; ", "", d)}'
 ROOTFS_POSTPROCESS_COMMAND += '${@bb.utils.contains_any("IMAGE_FEATURES", 'aesys-disable-mixed-pxe', " aesys_disable_mixed_pxe; ", "", d)}'
 
+# Remote inherited banners, if any
+ROOTFS_POSTPROCESS_COMMAND += " aesys_clear_banners; "
+
 # Image customization
 aesys_image_customization () {
 
@@ -238,4 +241,24 @@ aesys_disable_mixed_pxe () {
 
     mkdir -p ${IMAGE_ROOTFS}/data/.sys ;
     touch ${IMAGE_ROOTFS}/data/.sys/pxe.mixed.disabled ;
+}
+
+# Banner management
+aesys_clear_banners () {
+
+    : > ${IMAGE_ROOTFS}/etc/issue ;
+    : > ${IMAGE_ROOTFS}/etc/issue.net ;
+    if [ -n "${DISTRO_NAME}" ]; then
+            printf "${DISTRO_NAME} " >> ${IMAGE_ROOTFS}/etc/issue
+            printf "${DISTRO_NAME} " >> ${IMAGE_ROOTFS}/etc/issue.net
+            if [ -n "${DISTRO_VERSION}" ]; then
+                    distro_version_nodate="${@d.getVar('DISTRO_VERSION').replace('snapshot-${DATE}','snapshot').replace('${DATE}','')}"
+                    printf "%s " $distro_version_nodate >> ${IMAGE_ROOTFS}/etc/issue
+                    printf "%s " $distro_version_nodate >> ${IMAGE_ROOTFS}/etc/issue.net
+            fi
+            printf "\\\n \\\l\n" >> ${IMAGE_ROOTFS}/etc/issue
+            echo >> ${IMAGE_ROOTFS}/etc/issue
+            echo "%h"    >> ${IMAGE_ROOTFS}/etc/issue.net  
+            echo >> ${IMAGE_ROOTFS}/etc/issue.net
+    fi
 }

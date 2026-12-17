@@ -4,8 +4,10 @@ SUMMARY = "Aesys packagegroup - base"
 inherit packagegroup
 
 # Add backward support for applications compiled for gemini 2024.x
-RDEPENDS:${PN}:append = " icu74 "
-RDEPENDS:${PN}:append = " libnetsnmp-40 "
+# ATTENTION: add exceptions for aesys-2328 (since that board was not available in 2024.x)
+EXTRA_GEMINI_2024x_RDEPENDS = "icu74 libnetsnmp-40"
+EXTRA_GEMINI_2024x_RDEPENDS:aesys-2328 = ""
+RDEPENDS:${PN}:append = " ${EXTRA_GEMINI_2024x_RDEPENDS} "
 
 # Add support for U-Boot tools
 RDEPENDS:${PN}:append = " u-boot-fw-utils "

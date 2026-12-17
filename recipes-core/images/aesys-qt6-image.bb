@@ -18,10 +18,9 @@ IMAGE_INSTALL += " \
 "
 
 # Add QtWebEngine
-IMAGE_INSTALL += " \
-    qtwebengine \
-    qtwebview \
-"
+IMAGE_QT_WEB = " qtwebengine qtwebview "
+IMAGE_QT_WEB:aesys-2328 = ""
+IMAGE_INSTALL += " ${IMAGE_QT_WEB} "
 
 # THE REMAINING PART OF THIS RECIPE IS TAKEN DIRECTLY FROM imx-image-full RECIPE FROM NXP
 # (sources/meta-imx/meta-imx-sdk/dynamic-layers/qt6-layer/recipes-fsl/images/imx-image-full.bb)

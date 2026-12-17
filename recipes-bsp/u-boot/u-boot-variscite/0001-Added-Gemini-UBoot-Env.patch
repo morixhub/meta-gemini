@@ -1,0 +1,35 @@
+Upstream-Status: Pending
+
+
+diff --git a/include/configs/imx6ul_var_dart.h b/include/configs/imx6ul_var_dart.h
+index a2ec5b77dc6..ab069cceaab 100644
+--- a/include/configs/imx6ul_var_dart.h
++++ b/include/configs/imx6ul_var_dart.h
+@@ -11,6 +11,16 @@
+ #include <linux/stringify.h>
+ #include "mx6_common.h"
+ 
++// Remember to define GEMINI_PXE_UUID before including "gemini_env.h"
++#define GEMINI_PXE_UUID "00000000-2328-0000-0000-000000000000"
++
++#include "gemini_env.h"
++
++// Fixed GEMINI HW detection for this board
++#define GEMINI_BOARD_ENV \
++	GEMINI_ENVVAR_BOARD_GPIOID"=00000000\0" \
++	GEMINI_ENVVAR_BOARD_ID"=aesys_2328a\0"
++
+ /* NAND pin conflicts with usdhc2 */
+ #ifdef CONFIG_CMD_NAND
+ #define CFG_SYS_FSL_USDHC_NUM        1
+@@ -223,7 +233,9 @@
+ 			"if test \"${fdt_file}\" = undefined; then " \
+ 				"echo WARNING: Could not determine dtb to use; " \
+ 			"fi; " \
+-		"fi;\0"
++		"fi;\0" \
++		GEMINI_ENV \
++		GEMINI_BOARD_ENV
+ 
+ #define BOOT_TARGET_DEVICES(func) \
+ 	func(MMC, mmc, 0) \

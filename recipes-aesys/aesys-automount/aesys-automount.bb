@@ -4,6 +4,10 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 PR = "r1"
 
+RPROVIDES:${PN} += "udev-extraconf-automount"
+RREPLACES:${PN} += "udev-extraconf-automount"
+RCONFLICTS:${PN} += "udev-extraconf-automount"
+
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 SRC_URI = " \
@@ -45,4 +49,6 @@ pkg_postrm:${PN} () {
 
 RDEPENDS:${PN} = "udev util-linux-blkid ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'util-linux-lsblk', '', d)}"
 CONFFILES:${PN} = "${sysconfdir}/udev/mount.ignorelist"
+
+
 

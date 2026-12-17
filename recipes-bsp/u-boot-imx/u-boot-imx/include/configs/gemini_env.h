@@ -112,7 +112,7 @@
             "dbv_dual=1 ; " \
             "dbv_dual_partitions=1 ; " \
             "dbv_dual_data_partition=3 ; " \
-        "elif test -e mmc ${mmcdev}:1 fit.img.a || test -e mmc ${mmcdev}:1 Image.a ; then " \
+        "elif test -e mmc ${mmcdev}:1 fit.img.a || test -e mmc ${mmcdev}:1 ${image}.a ; then " \
             "dbv_dual=1 ; " \
             "dbv_dual_files=1 ; " \
             "dbv_dual_data_partition=2 ; " \
@@ -178,6 +178,7 @@
             "fi; " \
         "else " \
             "echo SINGLE BOOT MODE ; " \
+            "setenv mmcpart 1 ; " \
         "fi; " \
         "setenv mmcroot /dev/mmcblk${mmcdev}p${mmcpart} rootwait rw ; " \
         "setenv bootargs ${bootargs_extra} ${jh_clk} ${mcore_clk} console=${console} root=${mmcroot} ${"GEMINI_ENVVAR_HWDETECT_BOOTARGS"} ${dbargs}\0" \

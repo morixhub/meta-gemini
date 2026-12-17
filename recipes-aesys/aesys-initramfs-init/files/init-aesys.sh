@@ -883,7 +883,11 @@ else
 		# for piping stderr to grep we have to swap stdout and stderr; further we have to
 		# invoke an intermediate shell for doing that, because otherwise redirection will
 		# occur for chroot, and not for ash
-		chroot /overlay-persist-root-merge sh -c "ash 3>&2 2>&1 1>&3 3>&- | grep -v -e '^ash:'" ;
+        if [ $SHELL_CHROOT_DISABLED -eq 1 ]; then
+            ash 3>&2 2>&1 1>&3 3>&- | grep -v -e '^ash:' ;
+        else
+		    chroot /overlay-persist-root-merge sh -c "ash 3>&2 2>&1 1>&3 3>&- | grep -v -e '^ash:'" ;
+        fi
 
         # Restore WDOG
         restore_wdog ;
