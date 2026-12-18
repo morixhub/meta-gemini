@@ -42,5 +42,5 @@ rebuild () {
 	fi
 }
 
-rebuild 2328 aesys-simple-image
+rebuild 2328 aesys-qt6-image
 

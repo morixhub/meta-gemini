@@ -4,7 +4,9 @@ SUMMARY = "Aesys image (simple)"
 require aesys-image.bb
 
 # Add development IP address
-IMAGE_FEATURES:append = " aesys-development-ip "
+DEVELOPMENT_IP_FEATURE = "aesys-development-ip"
+DEVELOPMENT_IP_FEATURE:aesys-2328 = ""
+IMAGE_FEATURES:append = " ${DEVELOPMENT_IP_FEATURE} "
 
 # Simple images, by default, do not enable root overlay
 IMAGE_FEATURES:append = " aesys-disable-overlayroot "

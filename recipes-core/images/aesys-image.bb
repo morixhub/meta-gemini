@@ -84,12 +84,16 @@ IMAGE_INSTALL:append:aesys-2414-2g = " aesys-greenpak-programmer "
 # Add image customization
 IMAGE_PREPROCESS_COMMAND += " aesys_image_customization; "
 
+# Remove tcf-agent (not requested)
+IMAGE_INSTALL:remove:aesys-2328 = "tcf-agent"
+
 # Add rootfs customization
 ROOTFS_POSTPROCESS_COMMAND += " aesys_rootfs_customization; "
 
 # Fix audio cards order (on selected boards)
-ROOTFS_POSTPROCESS_COMMAND:append:aesys-2522 = " aesys_soundcards_order_fix; "
-ROOTFS_POSTPROCESS_COMMAND:append:aesys-2602 = " aesys_soundcards_order_fix; "
+ROOTFS_POSTPROCESS_COMMAND:append:aesys-2328 = " aesys_soundcards_imx6_order_fix; "
+ROOTFS_POSTPROCESS_COMMAND:append:aesys-2522 = " aesys_soundcards_imx8_order_fix; "
+ROOTFS_POSTPROCESS_COMMAND:append:aesys-2602 = " aesys_soundcards_imx8_order_fix; "
 
 # If requested, then inject the default IP address intended for development into the image
 ROOTFS_POSTPROCESS_COMMAND += '${@bb.utils.contains_any("IMAGE_FEATURES", 'aesys-development-ip', " aesys_development_ip; ", "", d)}'
@@ -104,6 +108,9 @@ ROOTFS_POSTPROCESS_COMMAND += '${@bb.utils.contains_any("IMAGE_FEATURES", 'aesys
 
 # Remote inherited banners, if any
 ROOTFS_POSTPROCESS_COMMAND += " aesys_clear_banners; "
+
+# Disable unwanted services from board 2328
+ROOTFS_POSTPROCESS_COMMAND:append:aesys-2328 = " disable_unwanted_services_2328; "
 
 # Image customization
 aesys_image_customization () {
@@ -205,7 +212,13 @@ aesys_rootfs_customization () {
 }
 
 # Sound cards order fix
-aesys_soundcards_order_fix () {
+aesys_soundcards_imx6_order_fix () {
+
+    # Override ctl.default in asound.conf
+    printf '\n\nctl.!default{ \ntype hw \ncard "tas2563" \n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
+}
+
+aesys_soundcards_imx8_order_fix () {
 
     # Override ctl.default in asound.conf
     printf '\n\nctl.!default{ \ntype hw \ncard "SGTL5000Card" \n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
@@ -262,3 +275,17 @@ aesys_clear_banners () {
             echo >> ${IMAGE_ROOTFS}/etc/issue.net
     fi
 }
+
+# Disable unwanted process on specific boards
+disable_unwanted_services_2328 () {
+    systemctl --root=${IMAGE_ROOTFS} disable \
+        nslcd.service \
+        avahi-daemon.service \
+        variscite-bt.service \
+        variscite-wifi.service \
+        ofono.service \
+        obex.service \
+        avahi-daemon.socket \
+        sshd.socket || true ;
+}
+
