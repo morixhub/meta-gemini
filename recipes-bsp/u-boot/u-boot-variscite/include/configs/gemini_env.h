@@ -23,6 +23,7 @@
  #define GEMINI_ENV \
     "bootargs_extra=vt.global_cursor_default=0 vt.cur_default=1 consoleblank=0 fbcon=logo-count:1 fbcon=logo-pos:center fbcon=nodefer\0" \
     "pxeuuid="GEMINI_PXE_UUID"\0" \
+    "pxefile_addr_r=0x80800000\0" \
     "bootcmd=run bsp_bootcmd\0" \
     "initrd=initram.img\0" \
     "initrd_addr=0x83800000\0" \
