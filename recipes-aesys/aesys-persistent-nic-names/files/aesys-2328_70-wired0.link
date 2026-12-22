@@ -1,0 +1,6 @@
+[Match]
+Property=ID_PATH=platform-2188000.ethernet
+
+[Link]
+Name=wired0
+

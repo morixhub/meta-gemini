@@ -216,12 +216,18 @@ aesys_soundcards_imx6_order_fix () {
 
     # Override ctl.default in asound.conf
     printf '\n\nctl.!default{ \ntype hw \ncard "tas2563" \n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
+
+    # Override pcm.default in asound.conf
+    printf '\n\npcm.!default{ \ntype plug \nslave.pcm { \ntype hw \ncard "tas2563" \n}\n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
 }
 
 aesys_soundcards_imx8_order_fix () {
 
     # Override ctl.default in asound.conf
     printf '\n\nctl.!default{ \ntype hw \ncard "SGTL5000Card" \n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
+
+    # Override pcm.default in asound.conf
+    printf '\n\npcm.!default{ \ntype plug \nslave.pcm { \ntype hw \ncard "SGTL5000Card" \n}\n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
 }
 
 # Managing of development IP address

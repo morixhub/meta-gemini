@@ -22,10 +22,41 @@
 };
 
 &fec1 {
-    status = "disabled";
+	status = "okay";
 };
 
 &fec2 {
-    status = "disabled";
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_enet2 &pinctrl_enet2_gpio &pinctrl_enet2_mdio>;
+	clocks = <&clks IMX6UL_CLK_ENET>,
+		 <&clks IMX6UL_CLK_ENET_AHB>,
+		 <&clks IMX6UL_CLK_ENET_PTP>,
+		 <&clks IMX6UL_CLK_ENET2_REF>,
+		 <&clks IMX6UL_CLK_ENET2_REF>;
+	clock-names = "ipg", "ahb", "ptp", "enet_clk_ref", "enet_out";
+	phy-mode = "rmii";
+	phy-reset-gpios = <&gpio1 10 GPIO_ACTIVE_LOW>;
+	phy-reset-duration = <100>;
+	phy-reset-on-resume;
+	status = "okay";
+
+    /delete-property/ phy-handle;
+
+	fixed-link {
+		speed = <100>;
+		full-duplex;
+	};
+
+	mdio {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		ethphy0: ethernet-phy@1 {
+			compatible = "ethernet-phy-ieee802.3-c22";
+			reg = <1>;
+		};
+
+		/delete-node/ ethernet-phy@3;
+    };
 };
 
