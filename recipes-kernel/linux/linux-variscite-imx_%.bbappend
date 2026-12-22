@@ -8,6 +8,11 @@ SRC_URI += " file://Aesys-Kernel-Config-Fragment.cfg"
 # Manage kernel configuration fragments
 DELTA_KERNEL_DEFCONFIG:append = "Aesys-Kernel-Config-Fragment.cfg"
 
+# Remove the commit ID string from kernel version
+SCMVERSION = "n"
+LOCAL_VERSION = ""
+LINUX_VERSION_EXTENSION = "+gemini-2027.1"
+
 # Ensure proper dependency
 DEPENDS += "firmware-imx"
 
