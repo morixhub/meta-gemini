@@ -3,6 +3,7 @@ COPYSOURCE := "${THISDIR}/${PN}"
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 SRC_URI += " file://0001-Add-Support-For-Audio-TAS2563.patch"
+SRC_URI += " file://0002-Fix-TAS2563-Resume.patch"
 SRC_URI += " file://Aesys-Kernel-Config-Fragment.cfg"
 
 # Manage kernel configuration fragments

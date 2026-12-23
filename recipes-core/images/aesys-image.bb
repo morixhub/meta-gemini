@@ -291,6 +291,8 @@ disable_unwanted_services_2328 () {
         variscite-wifi.service \
         ofono.service \
         obex.service \
+        ntpd.service \
+        tcf-agent.service \
         avahi-daemon.socket || true ;
 }
 

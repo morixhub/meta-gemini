@@ -1,6 +1,6 @@
 SUMMARY = "Aesys IMAGER image for simple device"
 
-# Start from TC image...
+# Start from simple image...
 require aesys-simple-image.bb
 
 # ...and make it an IMAGER image

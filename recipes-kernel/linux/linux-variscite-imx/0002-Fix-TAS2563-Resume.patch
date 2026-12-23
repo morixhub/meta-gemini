@@ -1,0 +1,19 @@
+Upstream-Status: Pending
+
+
+diff --git a/sound/soc/codecs/tas2562.c b/sound/soc/codecs/tas2562.c
+index 85790da01324..16cdca436fb6 100644
+--- a/sound/soc/codecs/tas2562.c
++++ b/sound/soc/codecs/tas2562.c
+@@ -410,8 +410,10 @@ static int tas2562_resume(struct snd_soc_component *component)
+ {
+ 	struct tas2562_data *tas2562 = snd_soc_component_get_drvdata(component);
+ 
+-	if (tas2562->sdz_gpio)
++	if (tas2562->sdz_gpio) {
+ 		gpiod_set_value_cansleep(tas2562->sdz_gpio, 1);
++		usleep_range(2000, 3000);
++	}
+ 
+ 	regcache_cache_only(tas2562->regmap, false);
+ 
