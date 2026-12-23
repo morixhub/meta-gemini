@@ -218,7 +218,8 @@ aesys_soundcards_imx6_order_fix () {
     printf '\n\nctl.!default{ \ntype hw \ncard "tas2563" \n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
 
     # Override pcm.default in asound.conf
-    printf '\n\npcm.!default{ \ntype plug \nslave.pcm { \ntype hw \ncard "tas2563" \n}\n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
+    printf '\n\npcm.dmix_tas2563 { \ntype dmix \nipc_key 5678293 \nslave { \npcm { \ntype hw \ncard "tas2563" \n}\nrate 48000 \n}\n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
+    printf '\n\npcm.!default{ \ntype plug \nslave.pcm "dmix_tas2563" \n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
 }
 
 aesys_soundcards_imx8_order_fix () {
@@ -227,7 +228,8 @@ aesys_soundcards_imx8_order_fix () {
     printf '\n\nctl.!default{ \ntype hw \ncard "SGTL5000Card" \n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
 
     # Override pcm.default in asound.conf
-    printf '\n\npcm.!default{ \ntype plug \nslave.pcm { \ntype hw \ncard "SGTL5000Card" \n}\n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
+    printf '\n\npcm.dmix_sgtl5000 { \ntype dmix \nipc_key 5678293 \nslave { \npcm { \ntype hw \ncard "SGTL5000Card" \n}\nrate 48000 \n}\n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
+    printf '\n\npcm.!default{ \ntype plug \nslave.pcm "dmix_sgtl5000" \n}\n\n' >> ${IMAGE_ROOTFS}/etc/asound.conf ;
 }
 
 # Managing of development IP address
